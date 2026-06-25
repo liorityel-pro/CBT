@@ -1,0 +1,1043 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CBT-Flow | מרחב אישי למעקב ותרגול</title>
+    <!-- Tailwind CSS for rich responsive styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts - Rubik for premium Hebrew typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Rubik:ital,wght@0,300..900;1,300..900&display=swap" rel="stylesheet">
+    <!-- Chart.js for beautiful analytical graphs -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Lucide Icons CDN -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body {
+            font-family: 'Rubik', sans-serif;
+            background-color: #f0f4f8;
+        }
+        /* Custom scrollbars for clean styling */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #e2e8f0;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        /* Pulse & transition effects for custom breathing element */
+        @keyframes breathIn {
+            0% { transform: scale(1); background-color: #93c5fd; }
+            40% { transform: scale(1.5); background-color: #3b82f6; }
+            50% { transform: scale(1.5); background-color: #3b82f6; }
+            90% { transform: scale(1); background-color: #93c5fd; }
+            100% { transform: scale(1); background-color: #93c5fd; }
+        }
+        .breathing-active {
+            animation: breathIn 16s infinite ease-in-out;
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased min-h-screen flex flex-col">
+
+    <!-- Navigation Header -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-50 shadow-sm transition-all duration-300">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center space-x-3 space-x-reverse">
+                <div class="bg-indigo-600 text-white p-2 rounded-xl shadow-md shadow-indigo-200">
+                    <i data-lucide="brain" class="w-6 h-6"></i>
+                </div>
+                <div>
+                    <h1 class="text-xl font-bold text-slate-950 tracking-tight">CBT<span class="text-indigo-600 font-medium">-Flow</span></h1>
+                    <p class="text-xs text-slate-500 font-normal">המרחב הטיפולי הדיגיטלי שלך</p>
+                </div>
+            </div>
+            
+            <!-- Quick stats in header -->
+            <div class="flex items-center gap-4">
+                <div class="bg-amber-50 border border-amber-200 text-amber-800 px-3 py-1.5 rounded-lg flex items-center gap-2 text-sm font-medium">
+                    <i data-lucide="flame" class="w-4 h-4 text-amber-500 fill-amber-500"></i>
+                    <span>רצף: <span id="streak-counter">1</span> ימים</span>
+                </div>
+                <div class="bg-emerald-50 border border-emerald-200 text-emerald-800 px-3 py-1.5 rounded-lg flex items-center gap-2 text-sm font-medium hidden sm:flex">
+                    <i data-lucide="award" class="w-4 h-4 text-emerald-500"></i>
+                    <span>נקודות: <span id="score-counter">10</span> xp</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Grid -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        
+        <!-- Welcome banner with motivational quote generator -->
+        <div class="bg-gradient-to-r from-slate-900 to-indigo-950 text-white rounded-3xl p-6 sm:p-8 mb-8 relative overflow-hidden shadow-xl">
+            <div class="absolute inset-0 bg-[radial-gradient(circle_at_top_right,_var(--tw-gradient-stops))] from-indigo-500/10 via-transparent to-transparent"></div>
+            <div class="relative z-10 max-w-2xl">
+                <span class="text-xs font-semibold tracking-wider text-indigo-300 uppercase block mb-2">ציטוט מעורר השראה להיום</span>
+                <p id="quote-text" class="text-lg sm:text-xl font-light leading-relaxed italic mb-4">"המחשבות שלנו אינן עובדות אלא רק הצעות של התודעה."</p>
+                <div class="flex items-center gap-3">
+                    <button onclick="generateNewQuote()" class="text-xs text-indigo-300 hover:text-white flex items-center gap-1 transition-colors">
+                        <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+                        החלף ציטוט
+                    </button>
+                    <span class="text-xs text-slate-400">|</span>
+                    <span class="text-xs text-slate-300">מבוסס על עקרונות הטיפול הקוגניטיבי-התנהגותי</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+            
+            <!-- RIGHT SIDE / MOBILE TOP: Progress & Quick Actions (4 Columns) -->
+            <div class="lg:col-span-4 space-y-8">
+                
+                <!-- PROGRESS OVERVIEW & GAUGES -->
+                <div class="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-sm space-y-6">
+                    <div class="flex items-center justify-between">
+                        <h2 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+                            <i data-lucide="trending-up" class="text-indigo-600 w-5 h-5"></i>
+                            מדד התקדמות שבועי
+                        </h2>
+                        <span class="text-xs text-slate-400 font-medium">מתעדכן בזמן אמת</span>
+                    </div>
+
+                    <!-- Progress Bar Overall -->
+                    <div class="space-y-2">
+                        <div class="flex justify-between text-sm font-medium">
+                            <span class="text-slate-600">ביצוע משימות שבועיות</span>
+                            <span id="weekly-progress-percent" class="text-indigo-600">35%</span>
+                        </div>
+                        <div class="w-full bg-slate-100 h-3 rounded-full overflow-hidden">
+                            <div id="weekly-progress-bar" class="bg-gradient-to-l from-indigo-600 to-violet-500 h-full rounded-full transition-all duration-700" style="width: 35%"></div>
+                        </div>
+                    </div>
+
+                    <!-- Metrics Indicators -->
+                    <div class="grid grid-cols-2 gap-4">
+                        <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-100 flex flex-col items-center text-center">
+                            <span class="text-xs text-slate-500">יומנים שמולאו</span>
+                            <span id="stat-thought-count" class="text-2xl font-bold text-slate-800 mt-1">0</span>
+                        </div>
+                        <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-100 flex flex-col items-center text-center">
+                            <span class="text-xs text-slate-500">משימות שהושלמו</span>
+                            <span id="stat-activity-count" class="text-2xl font-bold text-slate-800 mt-1">0</span>
+                        </div>
+                    </div>
+
+                    <!-- Interactive Slider to rate Current Stress/Anxiety -->
+                    <div class="space-y-4 pt-4 border-t border-slate-100">
+                        <label class="block text-sm font-medium text-slate-700 flex justify-between items-center">
+                            <span>איך רמת החרדה/לחץ כרגע?</span>
+                            <span id="stress-badge" class="bg-amber-100 text-amber-800 text-xs px-2 py-0.5 rounded-md font-bold">בינוני (5)</span>
+                        </label>
+                        <input type="range" id="stress-slider" min="1" max="10" value="5" oninput="updateStressLabel(this.value)" class="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-indigo-600">
+                        <button onclick="logCurrentAnxiety()" class="w-full py-2 px-4 bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium rounded-xl text-sm transition-colors flex items-center justify-center gap-2">
+                            <i data-lucide="plus" class="w-4 h-4"></i>
+                            עדכן ביומן המעקב הראשי
+                        </button>
+                    </div>
+                </div>
+
+                <!-- BREATHING BUBBLE (MINDFULNESS TOOL) -->
+                <div class="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-sm space-y-6">
+                    <div class="flex items-center justify-between">
+                        <h2 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+                            <i data-lucide="wind" class="text-blue-500 w-5 h-5"></i>
+                            בועת נשימה להרגעה מהירה
+                        </h2>
+                    </div>
+                    
+                    <p class="text-xs text-slate-500 leading-relaxed">
+                        נשימת קופסה מרובעת (4 שניות שאיפה, 4 החזקה, 4 נשיפה, 4 החזקה). תרגל במשך דקה להורדת סטרס מנטלי ופיזיולוגי מיידי.
+                    </p>
+
+                    <!-- Breathing Visualizer Container -->
+                    <div class="flex flex-col items-center justify-center py-6">
+                        <div class="w-28 h-28 rounded-full bg-blue-100 flex items-center justify-center transition-all duration-300 relative" id="breathing-circle">
+                            <div class="w-20 h-20 rounded-full bg-blue-200 opacity-60 absolute" id="inner-breathing-circle"></div>
+                            <span id="breathing-text" class="text-sm font-bold text-blue-900 z-10">נשימה</span>
+                        </div>
+                        <span id="breathing-subtext" class="text-xs text-blue-600 mt-4 font-medium">מוכן להתחלה</span>
+                    </div>
+
+                    <div class="flex gap-2">
+                        <button id="breath-btn" onclick="toggleBreathingExercise()" class="flex-1 py-2.5 px-4 bg-blue-600 hover:bg-blue-700 text-white font-medium rounded-xl text-sm transition-colors flex items-center justify-center gap-2 shadow-sm shadow-blue-200">
+                            <i data-lucide="play" class="w-4 h-4" id="breath-btn-icon"></i>
+                            <span id="breath-btn-text">התחל תרגול נשימות</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- ACHIEVEMENTS & TROPHIES -->
+                <div class="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-sm space-y-4">
+                    <h2 class="text-md font-bold text-slate-900 flex items-center gap-2">
+                        <i data-lucide="milestone" class="text-indigo-600 w-4 h-4"></i>
+                        הישגים שנפתחו
+                    </h2>
+                    <div class="grid grid-cols-3 gap-3">
+                        <div id="badge-first-step" class="opacity-40 filter grayscale p-2 bg-slate-50 border border-slate-100 rounded-xl flex flex-col items-center text-center transition-all duration-300">
+                            <i data-lucide="footprints" class="w-6 h-6 text-indigo-500 mb-1"></i>
+                            <span class="text-[10px] font-bold">צעד ראשון</span>
+                        </div>
+                        <div id="badge-thought-reframe" class="opacity-40 filter grayscale p-2 bg-slate-50 border border-slate-100 rounded-xl flex flex-col items-center text-center transition-all duration-300">
+                            <i data-lucide="sparkles" class="w-6 h-6 text-amber-500 mb-1"></i>
+                            <span class="text-[10px] font-bold">מנסח מחדש</span>
+                        </div>
+                        <div id="badge-zen-master" class="opacity-40 filter grayscale p-2 bg-slate-50 border border-slate-100 rounded-xl flex flex-col items-center text-center transition-all duration-300">
+                            <i data-lucide="flower" class="w-6 h-6 text-emerald-500 mb-1"></i>
+                            <span class="text-[10px] font-bold">מאסטר זן</span>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- LEFT / CENTER SIDE: CBT Thought Diary & Dynamic Ideas Generator (8 Columns) -->
+            <div class="lg:col-span-8 space-y-8">
+                
+                <!-- PROGRESS TREND LINE CHART -->
+                <div class="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-sm space-y-4">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h2 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+                                <i data-lucide="activity" class="text-rose-500 w-5 h-5"></i>
+                                גרף מעקב ויזואלי: רמות חרדה לאורך זמן
+                            </h2>
+                            <p class="text-xs text-slate-500">צפה בהשפעת התרגול הקוגניטיבי על רמות הלחץ והחרדה שלך</p>
+                        </div>
+                    </div>
+                    <!-- Chart canvas -->
+                    <div class="h-64 relative w-full">
+                        <canvas id="moodChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- INTERACTIVE CBT ACTIVITY IDEAS GENERATOR -->
+                <div class="bg-gradient-to-br from-indigo-50 to-purple-50 rounded-2xl p-6 border border-indigo-100 shadow-sm space-y-6">
+                    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                        <div>
+                            <h2 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+                                <i data-lucide="compass" class="text-indigo-600 w-5 h-5"></i>
+                                מחולל רעיונות ופעילויות CBT
+                            </h2>
+                            <p class="text-xs text-slate-600">בחר קטגוריה וקבל תרגיל פרקטי, מבוסס מחקרית, לשיפור התחושה</p>
+                        </div>
+                        <!-- Category Tabs -->
+                        <div class="flex flex-wrap gap-1 bg-indigo-100/50 p-1 rounded-xl">
+                            <button onclick="filterActivities('all')" class="activity-tab-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-white text-indigo-950 shadow-sm transition-all">הכל</button>
+                            <button onclick="filterActivities('mindfulness')" class="activity-tab-btn px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 transition-all">קשיבות</button>
+                            <button onclick="filterActivities('reframing')" class="activity-tab-btn px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 transition-all">שינוי מחשבה</button>
+                            <button onclick="filterActivities('exposure')" class="activity-tab-btn px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 transition-all">חשיפה</button>
+                            <button onclick="filterActivities('behavioral')" class="activity-tab-btn px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 transition-all">הפעלה</button>
+                        </div>
+                    </div>
+
+                    <!-- Dynamic Activity Display Card -->
+                    <div class="bg-white border border-indigo-100 rounded-2xl p-6 shadow-sm space-y-4" id="active-card-container">
+                        <div class="flex items-center justify-between">
+                            <span id="activity-tag" class="bg-indigo-100 text-indigo-800 text-xs px-2.5 py-1 rounded-full font-bold">קשיבות והרפיה</span>
+                            <span class="text-xs text-slate-400 flex items-center gap-1">
+                                <i data-lucide="clock" class="w-3.5 h-3.5"></i>
+                                <span id="activity-duration">5 דקות</span>
+                            </span>
+                        </div>
+                        <h3 id="activity-title" class="text-lg font-bold text-slate-900">תרגיל האחיזה במציאות 5-4-3-2-1</h3>
+                        <p id="activity-desc" class="text-sm text-slate-600 leading-relaxed">
+                            כלי מהיר להתמודדות עם הצפה רגשית או התקף חרדה. עזור לעצמך לחזור להווה באמצעות חמשת החושים שלך.
+                        </p>
+                        
+                        <!-- Steps list -->
+                        <div class="space-y-2 bg-slate-50 p-4 rounded-xl border border-slate-100">
+                            <h4 class="text-xs font-bold text-slate-700 uppercase tracking-wider">שלבי ביצוע:</h4>
+                            <ol id="activity-steps" class="list-decimal list-inside text-xs text-slate-600 space-y-1.5 leading-relaxed">
+                                <li>זהה 5 דברים שאתה יכול לראות סביבך.</li>
+                                <li>זהה 4 דברים שאתה יכול לגעת בהם.</li>
+                                <li>זהה 3 דברים שאתה יכול לשמוע.</li>
+                                <li>זהה 2 דברים שאתה יכול להריח.</li>
+                                <li>זהה דבר 1 שאתה יכול לטעום.</li>
+                            </ol>
+                        </div>
+
+                        <!-- Action Buttons inside Generator -->
+                        <div class="flex flex-col sm:flex-row gap-3 pt-2">
+                            <button onclick="markActivityCompleted()" class="flex-1 py-2.5 px-4 bg-indigo-600 hover:bg-indigo-700 text-white font-medium rounded-xl text-sm transition-all flex items-center justify-center gap-2">
+                                <i data-lucide="check-circle" class="w-4 h-4"></i>
+                                סימנתי כהושלם! (+10 XP)
+                            </button>
+                            <button onclick="generateRandomActivity()" class="py-2.5 px-4 bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium rounded-xl text-sm transition-all flex items-center justify-center gap-2">
+                                <i data-lucide="shuffle" class="w-4 h-4"></i>
+                                הצג פעילות אחרת
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- THE DIARY: CBT Thought Record Form -->
+                <div class="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-sm space-y-6">
+                    <div class="border-b border-slate-100 pb-4">
+                        <h2 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+                            <i data-lucide="book-open" class="text-violet-600 w-5 h-5"></i>
+                            יומן מחשבות CBT אינטראקטיבי (דוח מחשבות)
+                        </h2>
+                        <p class="text-xs text-slate-500">שינוי מחשבות אוטומטיות הוא הצעד הבסיסי בטיפול. תעד אירוע כעת כדי לפתח חשיבה מאוזנת.</p>
+                    </div>
+
+                    <form id="thought-record-form" class="space-y-6" onsubmit="handleThoughtFormSubmit(event)">
+                        
+                        <!-- Grid of details -->
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <!-- Situation description -->
+                            <div class="space-y-2">
+                                <label class="block text-sm font-semibold text-slate-800 flex items-center gap-1.5">
+                                    <i data-lucide="help-circle" class="w-4 h-4 text-slate-400"></i>
+                                    1. מה קרה? (האירוע המפעיל)
+                                </label>
+                                <textarea id="form-situation" required placeholder="לדוגמה: שלחתי הודעה לחבר והוא לא ענה לי במשך 4 שעות..." class="w-full min-h-[100px] p-3 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition-all placeholder:text-slate-400" rows="3"></textarea>
+                            </div>
+
+                            <!-- Automatic Thought -->
+                            <div class="space-y-2">
+                                <label class="block text-sm font-semibold text-slate-800 flex items-center gap-1.5">
+                                    <i data-lucide="alert-triangle" class="w-4 h-4 text-slate-400"></i>
+                                    2. מה המחשבה האוטומטית שעלתה בראש?
+                                </label>
+                                <textarea id="form-thought" required placeholder="לדוגמה: נמאס לו ממני, הוא בטח לא רוצה להיות חבר שלי יותר." class="w-full min-h-[100px] p-3 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition-all placeholder:text-slate-400" rows="3"></textarea>
+                            </div>
+                        </div>
+
+                        <!-- Distortions Selector & Rating Grid -->
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <!-- Distortion Select -->
+                            <div class="space-y-2">
+                                <label class="block text-sm font-semibold text-slate-800 flex items-center gap-1.5">
+                                    <i data-lucide="filter" class="w-4 h-4 text-slate-400"></i>
+                                    3. זיהוי עיוות חשיבה (אם יש)
+                                </label>
+                                <select id="form-distortion" class="w-full p-3 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none bg-white">
+                                    <option value="none">ללא עיוות חשיבה ספציפי</option>
+                                    <option value="catastrophizing">קטסטרופליזציה (ניבוי הגרוע מכל)</option>
+                                    <option value="mindreading">קריאת מחשבות (הסקת כוונות ללא הוכחה)</option>
+                                    <option value="black-white">חשיבת 'הכל או כלום' (ראייה קוטבית)</option>
+                                    <option value="should">חוקי 'צריך' ו'חייב' (נוקשות מחשבתית)</option>
+                                    <option value="emotional">חשיבה רגשית (&quot;אני מרגיש ככה, משמע זה נכון&quot;)</option>
+                                    <option value="labeling">תיוג עצמי (&quot;אני כישלון&quot;)</option>
+                                </select>
+                                <p class="text-[11px] text-slate-500 leading-relaxed mt-1">זיהוי העיוות מאפשר לקחת מרחק קוגניטיבי מן המחשבה.</p>
+                            </div>
+
+                            <!-- Emotion & Anxiety Intensity Sliders -->
+                            <div class="space-y-4 bg-slate-50 p-4 rounded-xl border border-slate-100">
+                                <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider">4. עוצמת הרגש לפני ואחרי</label>
+                                
+                                <div class="space-y-1">
+                                    <div class="flex justify-between text-xs font-medium text-slate-600">
+                                        <span>עוצמת החרדה/עצב בהתחלה:</span>
+                                        <span id="form-before-val">80%</span>
+                                    </div>
+                                    <input type="range" id="form-intensity-before" min="0" max="100" value="80" oninput="document.getElementById('form-before-val').innerText = this.value + '%'" class="w-full h-1.5 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-red-500">
+                                </div>
+
+                                <div class="space-y-1">
+                                    <div class="flex justify-between text-xs font-medium text-slate-600">
+                                        <span>עוצמת הרגש השלילי כעת:</span>
+                                        <span id="form-after-val">30%</span>
+                                    </div>
+                                    <input type="range" id="form-intensity-after" min="0" max="100" value="30" oninput="document.getElementById('form-after-val').innerText = this.value + '%'" class="w-full h-1.5 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-emerald-500">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Socratic Alternative Thinking -->
+                        <div class="space-y-2">
+                            <label class="block text-sm font-semibold text-slate-800 flex items-center gap-1.5">
+                                <i data-lucide="check-square" class="w-4 h-4 text-emerald-500"></i>
+                                5. ניסוח מחשבה אלטרנטיבית ומאוזנת (ההסבר הרציונלי)
+                            </label>
+                            <textarea id="form-alternative" required placeholder="לדוגמה: ייתכן שהוא עסוק מאוד כרגע או שהטלפון שלו שקט. זה לא קשור בהכרח ליחס שלו כלפיי, הרי אתמול שוחחנו בשמחה." class="w-full min-h-[100px] p-3 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition-all placeholder:text-slate-400" rows="3"></textarea>
+                            <p class="text-[11px] text-slate-500 leading-relaxed">שאל את עצמך: מה היית אומר לחבר טוב שהיה באותו מצב?</p>
+                        </div>
+
+                        <!-- Form Submit Button with Success Toast Alert -->
+                        <div class="flex items-center justify-between gap-4 pt-2">
+                            <button type="submit" class="flex-1 sm:flex-initial px-6 py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-medium rounded-xl text-sm shadow-md shadow-indigo-200 transition-all flex items-center justify-center gap-2">
+                                <i data-lucide="save" class="w-4 h-4"></i>
+                                שמור דו"ח מחשבות ביומן האישי (+20 XP)
+                            </button>
+                            <span id="form-toast" class="text-xs text-emerald-600 font-medium hidden flex items-center gap-1">
+                                <i data-lucide="check" class="w-4 h-4"></i>
+                                נשמר בהצלחה!
+                            </span>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- LOGS LIST: Historical Data Display -->
+                <div class="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-sm space-y-4">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h2 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+                                <i data-lucide="archive" class="text-slate-600 w-5 h-5"></i>
+                                היסטוריית היומנים שלי
+                            </h2>
+                            <p class="text-xs text-slate-500">נתונים השמורים במכשירך בלבד (פרטיות מלאה)</p>
+                        </div>
+                        <button onclick="clearAllLogs()" class="text-xs text-rose-600 hover:text-rose-700 font-medium flex items-center gap-1 transition-colors">
+                            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                            נקה הכל
+                        </button>
+                    </div>
+
+                    <!-- List Container -->
+                    <div id="logs-container" class="space-y-4">
+                        <!-- Dynamic list item example, rendered from JS -->
+                        <div class="text-center py-8 text-slate-400 text-sm border border-dashed border-slate-200 rounded-xl bg-slate-50">
+                            <i data-lucide="folder-open" class="w-8 h-8 mx-auto text-slate-300 mb-2"></i>
+                            אין עדיין פריטים ביומן. מלא את הטופס למעלה כדי להתחיל!
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+
+    </main>
+
+    <!-- Custom Floating Notifications Container -->
+    <div id="toast-container" class="fixed bottom-6 right-6 z-50 flex flex-col gap-3 pointer-events-none"></div>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200 py-6 mt-12">
+        <div class="max-w-7xl mx-auto px-4 text-center text-xs text-slate-500 space-y-2">
+            <p>© 2026 CBT-Flow. האפליקציה פועלת באופן מקומי לשמירה על סודיות הנתונים האישיים שלך.</p>
+            <p class="font-light">מיועד למעקב אישי ואינו מהווה תחליף לטיפול מקצועי/רפואי מוסמך.</p>
+        </div>
+    </footer>
+
+    <!-- INTERACTIVE SCRIPTS -->
+    <script>
+        // Core state variables
+        let appState = {
+            logs: [],
+            completedActivitiesCount: 0,
+            weeklyProgress: 35,
+            streak: 1,
+            score: 10,
+            stressLogs: [
+                { date: '19/06', value: 7 },
+                { date: '20/06', value: 6 },
+                { date: '21/06', value: 8 },
+                { date: '22/06', value: 5 },
+                { date: '23/06', value: 6 },
+                { date: '24/06', value: 4 },
+                { date: 'היום', value: 5 }
+            ]
+        };
+
+        // Static CBT Activity bank
+        const activitiesDb = [
+            {
+                id: 1,
+                title: "תרגיל האחיזה במציאות 5-4-3-2-1",
+                category: "mindfulness",
+                categoryHeb: "קשיבות והרפיה",
+                duration: "5 דקות",
+                description: "תרגיל מצוין לעצירת דהירת המחשבות וחיבור מהיר למציאות במקרה של הצפה או חרדה.",
+                steps: [
+                    "הבט סביב וציין 5 דברים שאתה רואה מול העיניים.",
+                    "הרגש את גופך וציין 4 דברים פיזיים שאתה נוגע בהם.",
+                    "הקשב היטב וציין 3 קולות או רעשים סביבך.",
+                    "שאף עמוק וזהה 2 ריחות באוויר.",
+                    "התרכז וזהה טעם 1 שאתה מרגיש כעת."
+                ]
+            },
+            {
+                id: 2,
+                title: "השאלות הסוקרטיות (אתגור מחשבתי)",
+                category: "reframing",
+                categoryHeb: "שינוי דפוסי חשיבה",
+                duration: "10 דקות",
+                description: "בחן את האמינות של המחשבה המפחידה או המדאיגה ביותר שעוברת לך בראש.",
+                steps: [
+                    "מהן ההוכחות התומכות בנכונות המחשבה הזו?",
+                    "מהן ההוכחות שמראות שהמחשבה הזו אינה בהכרח נכונה?",
+                    "האם יש הסבר חלופי וסביר יותר למצב?",
+                    "מהו התרחיש הגרוע ביותר, וכיצד אוכל להתמודד איתו?",
+                    "מהו התרחיש הריאלי ביותר שיקרה?"
+                ]
+            },
+            {
+                id: 3,
+                title: "בניית סולם חשיפה (הדרגתיות)",
+                category: "exposure",
+                categoryHeb: "חשיפה הדרגתית",
+                duration: "15 דקות",
+                description: "במקום להימנע מדברים מעוררי חרדה, נחלק אותם לשלבים קטנים מהקל לקשה.",
+                steps: [
+                    "רשום את היעד הסופי המפחיד (למשל: לדבר מול קהל).",
+                    "רשום שלב קל מאוד (למשל: לכתוב את הנאום לעצמי).",
+                    "רשום שלב ביניים (למשל: להקריא מול מראה או מול אדם אחד קרוב).",
+                    "דרג כל שלב בציון מ-1 עד 100 של קושי מוערך.",
+                    "התחל מהשלב הקל ביותר ותרגל אותו שוב ושוב עד שרמת החרדה תרד לחצי."
+                ]
+            },
+            {
+                id: 4,
+                title: "נשימות בטן להורדת דופק",
+                category: "mindfulness",
+                categoryHeb: "קשיבות והרפיה",
+                duration: "3 דקות",
+                description: "נשימה סרעפתית עמוקה ששולחת איתות הרגעה למערכת העצבים הסימפתטית.",
+                steps: [
+                    "שב בנוח, והנח יד אחת על החזה ויד שנייה על הבטן.",
+                    "שאף אוויר דרך האף לאט (במשך 4 שניות) כך שהבטן תעלה, אך החזה יישאר יציב.",
+                    "החזק את הנשימה במשך 2 שניות.",
+                    "נשוף בעדינות דרך השפתיים (במשך 6 שניות) והרגש את הבטן יורדת.",
+                    "חזור על כך 5-10 פעמים ברצף."
+                ]
+            },
+            {
+                id: 5,
+                title: "תכנון הפעלה התנהגותית",
+                category: "behavioral",
+                categoryHeb: "הפעלה התנהגותית",
+                duration: "8 דקות",
+                description: "כשמרגישים דיכאון או חוסר אנרגיה, לעיתים מחכים לחשק שיגיע. השיטה: פעולה מביאה חשק.",
+                steps: [
+                    "בחר פעילות אחת קטנה מאוד ומהנה או פרודוקטיבית (כמו טיול קצר, שטיפת כלי אחד, שמיעת שיר).",
+                    "קבע לה שעה מדויקת ביומן להיום.",
+                    "בצע את הפעילות ללא קשר למצב הרוח.",
+                    "שים לב אם רמת האנרגיה או מצב הרוח השתפרו, אפילו במעט, לאחר מכן."
+                ]
+            }
+        ];
+
+        let currentActiveActivity = activitiesDb[0];
+        let moodChartInstance = null;
+
+        // Quotes Bank
+        const quotesDb = [
+            "\"המחשבות שלנו אינן עובדות אלא רק הצעות של התודעה.\"",
+            "\"עיוותי חשיבה הם הרגלים מנטליים, והרגלים אפשר לשנות.\"",
+            "\"הדרך הטובה ביותר להתמודד עם פחד היא להסתכל לו בעיניים, צעד קטן בכל פעם.\"",
+            "\"איננו יכולים לשלוט בכל האירועים בחיינו, אך אנו יכולים לבחור כיצד לפרש אותם.\"",
+            "\"הגמישות הפסיכולוגית היא המפתח לחופש פנימי.\"",
+            "\"גם הצעד הקטן ביותר בכיוון הנכון יוצר שינוי גדול עם הזמן.\""
+        ];
+
+        window.onload = function() {
+            // Initialize Lucide icons
+            lucide.createIcons();
+            
+            // Load saved state from LocalStorage if available
+            loadStateFromStorage();
+
+            // Update DOM with State values
+            updateDOMStats();
+
+            // Initialize the mood trend chart
+            initMoodChart();
+
+            // Setup breathing button UI
+            updateBreathingUI(false);
+        };
+
+        // Load State function
+        function loadStateFromStorage() {
+            const saved = localStorage.getItem('cbt_flow_state');
+            if (saved) {
+                try {
+                    appState = JSON.parse(saved);
+                } catch (e) {
+                    console.error("Error parsing saved state", e);
+                }
+            }
+        }
+
+        // Save State function
+        function saveStateToStorage() {
+            localStorage.setItem('cbt_flow_state', JSON.stringify(appState));
+        }
+
+        // DOM update
+        function updateDOMStats() {
+            document.getElementById('streak-counter').innerText = appState.streak;
+            document.getElementById('score-counter').innerText = appState.score;
+            document.getElementById('weekly-progress-percent').innerText = appState.weeklyProgress + "%";
+            document.getElementById('weekly-progress-bar').style.width = appState.weeklyProgress + "%";
+            
+            // Counter elements
+            document.getElementById('stat-thought-count').innerText = appState.logs.length;
+            document.getElementById('stat-activity-count').innerText = appState.completedActivitiesCount;
+
+            // Badges unlock checker
+            updateBadges();
+
+            // Render historical thought list
+            renderThoughtLogs();
+        }
+
+        // Chart builder
+        function initMoodChart() {
+            const ctx = document.getElementById('moodChart').getContext('2d');
+            
+            // Extract labels and values
+            const labels = appState.stressLogs.map(log => log.date);
+            const data = appState.stressLogs.map(log => log.value);
+
+            moodChartInstance = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'רמת חרדה/סטרס (10 = הגבוה ביותר)',
+                        data: data,
+                        borderColor: '#f43f5e', // rose-500
+                        backgroundColor: 'rgba(244, 63, 94, 0.08)',
+                        borderWidth: 3,
+                        tension: 0.35,
+                        fill: true,
+                        pointBackgroundColor: '#f43f5e',
+                        pointHoverRadius: 7
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+                    scales: {
+                        y: {
+                            min: 1,
+                            max: 10,
+                            ticks: {
+                                stepSize: 1
+                            },
+                            grid: {
+                                color: '#f1f5f9'
+                            }
+                        },
+                        x: {
+                            grid: {
+                                display: false
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Update anxiety directly from chart
+        function logCurrentAnxiety() {
+            const sliderVal = parseInt(document.getElementById('stress-slider').value);
+            
+            // Create short readable date (H:M or DD/MM)
+            const now = new Date();
+            const timeStr = `${now.getHours()}:${String(now.getMinutes()).padStart(2, '0')}`;
+
+            // Add new log
+            appState.stressLogs.push({ date: timeStr, value: sliderVal });
+            
+            // Limit to last 8 logs to avoid clutter
+            if (appState.stressLogs.length > 8) {
+                appState.stressLogs.shift();
+            }
+
+            // Reward
+            appState.score += 5;
+            showToast("רמת החרדה תועדה בהצלחה! קיבלת 5 XP", "success");
+
+            // Save and render
+            saveStateToStorage();
+            updateDOMStats();
+            
+            // Update chart data
+            if (moodChartInstance) {
+                moodChartInstance.data.labels = appState.stressLogs.map(log => log.date);
+                moodChartInstance.data.datasets[0].data = appState.stressLogs.map(log => log.value);
+                moodChartInstance.update();
+            }
+        }
+
+        // Anxiety Slider label changer
+        function updateStressLabel(val) {
+            let label = "בינוני";
+            let colorClass = "bg-amber-100 text-amber-800";
+            
+            if (val <= 3) {
+                label = "רגוע/קל";
+                colorClass = "bg-emerald-100 text-emerald-800";
+            } else if (val >= 8) {
+                label = "גבוה מאוד";
+                colorClass = "bg-red-100 text-red-800";
+            } else if (val >= 6) {
+                label = "מוגבר";
+                colorClass = "bg-orange-100 text-orange-800";
+            }
+
+            const badge = document.getElementById('stress-badge');
+            badge.innerText = `${label} (${val})`;
+            badge.className = `${colorClass} text-xs px-2 py-0.5 rounded-md font-bold`;
+        }
+
+        function updateBadges() {
+            const firstStep = document.getElementById('badge-first-step');
+            const reframe = document.getElementById('badge-thought-reframe');
+            const zen = document.getElementById('badge-zen-master');
+
+            // Badge 1: First Step (At least 1 log or 1 activity)
+            if (appState.logs.length >= 1 || appState.completedActivitiesCount >= 1) {
+                firstStep.classList.remove('opacity-40', 'grayscale');
+                firstStep.classList.add('scale-105', 'shadow-md', 'shadow-indigo-100', 'border-indigo-200');
+            }
+
+            // Badge 2: Reframe Master (At least 3 diary logs)
+            if (appState.logs.length >= 3) {
+                reframe.classList.remove('opacity-40', 'grayscale');
+                reframe.classList.add('scale-105', 'shadow-md', 'shadow-amber-100', 'border-amber-200');
+            }
+
+            // Badge 3: Zen Master (At least 5 completed activities)
+            if (appState.completedActivitiesCount >= 5) {
+                zen.classList.remove('opacity-40', 'grayscale');
+                zen.classList.add('scale-105', 'shadow-md', 'shadow-emerald-100', 'border-emerald-200');
+            }
+        }
+
+        // Filter activities by category tabs
+        function filterActivities(category) {
+            // Update UI Active Tab style
+            const tabs = document.querySelectorAll('.activity-tab-btn');
+            tabs.forEach(tab => {
+                tab.className = "activity-tab-btn px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 transition-all";
+            });
+
+            // Mark clicked as active
+            event.target.className = "activity-tab-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-white text-indigo-950 shadow-sm transition-all";
+
+            // Find matching activity
+            let pool = activitiesDb;
+            if (category !== 'all') {
+                pool = activitiesDb.filter(act => act.category === category);
+            }
+
+            if (pool.length > 0) {
+                // Render first item of pool or random matching
+                const randomMatch = pool[Math.floor(Math.random() * pool.length)];
+                renderActivityCard(randomMatch);
+            }
+        }
+
+        // Show random item
+        function generateRandomActivity() {
+            const rand = activitiesDb[Math.floor(Math.random() * activitiesDb.length)];
+            renderActivityCard(rand);
+        }
+
+        // Draw card markup in generator
+        function renderActivityCard(act) {
+            currentActiveActivity = act;
+            
+            document.getElementById('activity-tag').innerText = act.categoryHeb;
+            document.getElementById('activity-duration').innerText = act.duration;
+            document.getElementById('activity-title').innerText = act.title;
+            document.getElementById('activity-desc').innerText = act.description;
+
+            // Generate list items dynamically
+            const listContainer = document.getElementById('activity-steps');
+            listContainer.innerHTML = '';
+            
+            act.steps.forEach(step => {
+                const li = document.createElement('li');
+                li.innerText = step;
+                listContainer.appendChild(li);
+            });
+        }
+
+        // Activity success validation
+        function markActivityCompleted() {
+            appState.completedActivitiesCount++;
+            appState.score += 10;
+            appState.weeklyProgress = Math.min(appState.weeklyProgress + 15, 100);
+
+            showToast(`תרגיל "${currentActiveActivity.title}" הושלם! התקדמת!`, "success");
+
+            saveStateToStorage();
+            updateDOMStats();
+            generateRandomActivity(); // Show next suggestion
+        }
+
+        let breathingTimer = null;
+        let breathingCycleCount = 0;
+        let breathingIsActive = false;
+
+        function toggleBreathingExercise() {
+            const circle = document.getElementById('breathing-circle');
+            const subtext = document.getElementById('breathing-subtext');
+            const btnText = document.getElementById('breath-btn-text');
+            const btnIcon = document.getElementById('breath-btn-icon');
+
+            if (breathingIsActive) {
+                // STOP EXERCISE
+                clearInterval(breathingTimer);
+                circle.classList.remove('breathing-active');
+                subtext.innerText = "התרגול הופסק";
+                btnText.innerText = "התחל תרגול נשימות";
+                btnIcon.setAttribute('data-lucide', 'play');
+                lucide.createIcons();
+                breathingIsActive = false;
+            } else {
+                // START EXERCISE
+                breathingIsActive = true;
+                circle.classList.add('breathing-active');
+                btnText.innerText = "עצור תרגול";
+                btnIcon.setAttribute('data-lucide', 'square');
+                lucide.createIcons();
+
+                // Cycle logic: 4s inhale, 4s hold, 4s exhale, 4s hold
+                let secondCounter = 0;
+                const cycleTexts = [
+                    { label: "שאף אוויר...", desc: "הבטן מתנפחת", scale: 1.5 },
+                    { label: "החזק אוויר...", desc: "פשוט להירגע", scale: 1.5 },
+                    { label: "נשוף החוצה...", desc: "הבטן יורדת", scale: 1.0 },
+                    { label: "החזק ריק...", desc: "מנוחה קצרה", scale: 1.0 }
+                ];
+
+                const runCycle = () => {
+                    const stage = Math.floor((secondCounter % 16) / 4);
+                    const currentStageData = cycleTexts[stage];
+                    const countInStage = (secondCounter % 4) + 1;
+
+                    document.getElementById('breathing-text').innerText = currentStageData.label;
+                    subtext.innerText = `${currentStageData.desc} (${countInStage}/4)`;
+
+                    secondCounter++;
+                };
+
+                runCycle(); // instant first tick
+                breathingTimer = setInterval(runCycle, 1000);
+
+                // Auto reward after 32 seconds (2 full box cycles)
+                setTimeout(() => {
+                    if (breathingIsActive) {
+                        appState.score += 15;
+                        appState.weeklyProgress = Math.min(appState.weeklyProgress + 10, 100);
+                        showToast("השלמת 2 סבבי נשימה מלאים! +15 XP", "success");
+                        saveStateToStorage();
+                        updateDOMStats();
+                    }
+                }, 32000);
+            }
+        }
+
+        function updateBreathingUI(active) {
+            // Placeholder wrapper if needed
+        }
+
+        function handleThoughtFormSubmit(e) {
+            e.preventDefault();
+
+            const situation = document.getElementById('form-situation').value.trim();
+            const thought = document.getElementById('form-thought').value.trim();
+            const alternative = document.getElementById('form-alternative').value.trim();
+            const distortion = document.getElementById('form-distortion');
+            const distortionText = distortion.options[distortion.selectedIndex].text;
+            const beforeInt = document.getElementById('form-intensity-before').value;
+            const afterInt = document.getElementById('form-intensity-after').value;
+
+            const newLog = {
+                id: Date.now(),
+                date: new Date().toLocaleDateString('he-IL'),
+                situation,
+                thought,
+                alternative,
+                distortionText,
+                beforeInt,
+                afterInt
+            };
+
+            // Update appState
+            appState.logs.unshift(newLog); // add to top
+            appState.score += 20;
+            appState.weeklyProgress = Math.min(appState.weeklyProgress + 20, 100);
+
+            // Toast animation
+            const toastLabel = document.getElementById('form-toast');
+            toastLabel.classList.remove('hidden');
+            setTimeout(() => toastLabel.classList.add('hidden'), 3500);
+
+            showToast("יומן מחשבות נשמר בהצלחה! קיבלת 20 XP", "success");
+
+            // Reset form
+            document.getElementById('thought-record-form').reset();
+            // Reset sliders text
+            document.getElementById('form-before-val').innerText = "80%";
+            document.getElementById('form-after-val').innerText = "30%";
+
+            // Save and render
+            saveStateToStorage();
+            updateDOMStats();
+        }
+
+        // Render historical items from local state array
+        function renderThoughtLogs() {
+            const container = document.getElementById('logs-container');
+            container.innerHTML = '';
+
+            if (appState.logs.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-8 text-slate-400 text-sm border border-dashed border-slate-200 rounded-xl bg-slate-50">
+                        <i data-lucide="folder-open" class="w-8 h-8 mx-auto text-slate-300 mb-2"></i>
+                        אין עדיין פריטים ביומן. מלא את הטופס למעלה כדי להתחיל!
+                    </div>
+                `;
+                lucide.createIcons();
+                return;
+            }
+
+            appState.logs.forEach(log => {
+                const item = document.createElement('div');
+                item.className = "bg-slate-50 border border-slate-200 rounded-xl p-5 space-y-3 shadow-sm hover:border-slate-300 transition-all";
+                
+                // Color codes based on relief level
+                const reduction = log.beforeInt - log.afterInt;
+                let badgeColor = "bg-amber-100 text-amber-800";
+                if (reduction >= 30) {
+                    badgeColor = "bg-emerald-100 text-emerald-800";
+                }
+
+                item.innerHTML = `
+                    <div class="flex items-center justify-between border-b border-slate-200/60 pb-2">
+                        <span class="text-xs text-slate-400 font-medium flex items-center gap-1">
+                            <i data-lucide="calendar" class="w-3.5 h-3.5"></i>
+                            תאריך תרגול: ${log.date}
+                        </span>
+                        <div class="flex gap-2">
+                            <span class="text-[11px] font-bold px-2 py-0.5 rounded ${badgeColor}">
+                                הקלה של ${reduction}% ברגש השלילי
+                            </span>
+                            <button onclick="deleteLog(${log.id})" class="text-slate-400 hover:text-rose-600 transition-colors">
+                                <i data-lucide="x" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs leading-relaxed">
+                        <div>
+                            <p class="font-bold text-slate-700 flex items-center gap-1 mb-1">
+                                <i data-lucide="help-circle" class="w-3.5 h-3.5 text-slate-400"></i>
+                                אירוע מפעיל:
+                            </p>
+                            <p class="text-slate-600 bg-white p-2.5 rounded border border-slate-100">${log.situation}</p>
+                        </div>
+                        <div>
+                            <p class="font-bold text-rose-700 flex items-center gap-1 mb-1">
+                                <i data-lucide="alert-triangle" class="w-3.5 h-3.5 text-rose-400"></i>
+                                מחשבה אוטומטית ועיוות חשיבה:
+                            </p>
+                            <div class="bg-white p-2.5 rounded border border-slate-100 space-y-1">
+                                <p class="text-slate-600">${log.thought}</p>
+                                <p class="text-[10px] text-indigo-700 font-bold bg-indigo-50 inline-block px-1.5 py-0.5 rounded">עיוות: ${log.distortionText}</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="text-xs pt-1">
+                        <p class="font-bold text-emerald-700 flex items-center gap-1 mb-1">
+                            <i data-lucide="check-square" class="w-3.5 h-3.5 text-emerald-500"></i>
+                            מחשבה חלופית מאוזנת:
+                        </p>
+                        <p class="text-slate-600 bg-emerald-50/40 p-3 rounded border border-emerald-100 font-medium">${log.alternative}</p>
+                    </div>
+
+                    <!-- Emotional Progress Indicators -->
+                    <div class="flex items-center gap-4 text-[11px] text-slate-500 pt-2 border-t border-slate-100/50">
+                        <span>עוצמת רגש לפני: <strong class="text-rose-600">${log.beforeInt}%</strong></span>
+                        <i data-lucide="arrow-left" class="w-3 h-3 text-slate-400"></i>
+                        <span>עוצמת רגש אחרי: <strong class="text-emerald-600">${log.afterInt}%</strong></span>
+                    </div>
+                `;
+
+                container.appendChild(item);
+            });
+
+            // Recreate icons in newly generated DOM elements
+            lucide.createIcons();
+        }
+
+        // Delete single log
+        function deleteLog(id) {
+            appState.logs = appState.logs.filter(log => log.id !== id);
+            saveStateToStorage();
+            updateDOMStats();
+            showToast("דו\"ח המחשבות נמחק מהיומן", "info");
+        }
+
+        // Clear all logs
+        function clearAllLogs() {
+            appState.logs = [];
+            saveStateToStorage();
+            updateDOMStats();
+            showToast("כל הנתונים אופסו ונמחקו", "info");
+        }
+
+        // Motivational Quote Changer
+        function generateNewQuote() {
+            const current = document.getElementById('quote-text').innerText;
+            let available = quotesDb.filter(q => q !== current);
+            if (available.length === 0) available = quotesDb;
+            
+            const randomQuote = available[Math.floor(Math.random() * available.length)];
+            document.getElementById('quote-text').innerText = randomQuote;
+        }
+
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            
+            // Tailor style to type
+            let bgClass = "bg-slate-900 text-white";
+            let iconName = "info";
+            if (type === 'success') {
+                bgClass = "bg-indigo-900 border border-indigo-500 text-white shadow-lg";
+                iconName = "sparkles";
+            } else if (type === 'error') {
+                bgClass = "bg-rose-950 border border-rose-500 text-white shadow-lg";
+                iconName = "alert-circle";
+            }
+
+            toast.className = `${bgClass} flex items-center gap-3 px-5 py-3 rounded-2xl text-sm font-medium shadow-xl max-w-sm w-full transition-all duration-300 transform translate-y-2 opacity-0 pointer-events-auto`;
+            toast.innerHTML = `
+                <i data-lucide="${iconName}" class="w-5 h-5 flex-shrink-0"></i>
+                <div class="flex-grow">${message}</div>
+            `;
+
+            container.appendChild(toast);
+            lucide.createIcons();
+
+            // Trigger enter animation
+            setTimeout(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            }, 10);
+
+            // Exit animation
+            setTimeout(() => {
+                toast.classList.add('translate-y-2', 'opacity-0');
+                setTimeout(() => {
+                    toast.remove();
+                }, 300);
+            }, 4000);
+        }
+
+    </script>
+</body>
+</html>
